@@ -1,39 +1,232 @@
 (function () {
   const FULL_NAME = "Noam Zeitoun";
   const TYPE_MS = 78;
-  /** One blink cycle at 1s step-end ≈ 1s; then cursor stays solid */
-  const CURSOR_STOP_MS = 1050;
 
   const typedEl = document.getElementById("typed-name");
-  const cursorEl = document.getElementById("name-cursor");
   const scrollRoot = document.getElementById("main-scroll");
   const navLinks = document.querySelectorAll(".nav__link[data-section]");
   const snapDots = document.querySelectorAll(".snap-dot[data-index]");
-  const snapDotsContainer = document.getElementById("snap-dots");
 
   function typeNameOnce() {
-    if (!typedEl || !cursorEl) return;
+    if (!typedEl) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
       typedEl.textContent = FULL_NAME;
-      cursorEl.classList.add("cursor--done");
       return;
     }
     let i = 0;
     function step() {
-      if (i < FULL_NAME.length) {
-        typedEl.textContent += FULL_NAME[i];
-        i += 1;
-        window.setTimeout(step, TYPE_MS);
-        return;
-      }
-      window.setTimeout(function () {
-        cursorEl.classList.add("cursor--done");
-      }, CURSOR_STOP_MS);
+      if (i >= FULL_NAME.length) return;
+      typedEl.textContent += FULL_NAME[i];
+      i += 1;
+      window.setTimeout(step, TYPE_MS);
     }
     window.requestAnimationFrame(function () {
       window.setTimeout(step, 400);
     });
+  }
+
+  /** Smooth-scrolls the page itself (site <-> JKS). */
+  function goTo(el) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  /** JKS is a second full screen below the site. */
+  function initJks() {
+    const jks = document.getElementById("jks");
+    const app = document.querySelector(".app");
+    const back = document.getElementById("jks-back");
+    if (!jks || !app || !scrollRoot) return;
+    const root = document.documentElement;
+
+    // The page only scrolls once the site is at its end, or while JKS is showing.
+    function updateLock() {
+      const atEnd = scrollRoot.scrollHeight - scrollRoot.clientHeight - scrollRoot.scrollTop < 4;
+      root.classList.toggle("page-scroll", atEnd || window.scrollY > 0);
+    }
+
+    scrollRoot.addEventListener("scroll", updateLock, { passive: true });
+    window.addEventListener("scroll", updateLock, { passive: true });
+    window.addEventListener("resize", updateLock);
+    updateLock();
+
+    document.querySelectorAll('a[href="#jks"]').forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        goTo(jks);
+      });
+    });
+
+    if (back) {
+      back.addEventListener("click", function () {
+        goTo(app);
+      });
+    }
+
+    // Play the mark when JKS arrives, rearm it once it is fully gone.
+    new IntersectionObserver(
+      function (entries) {
+        const e = entries[entries.length - 1];
+        if (e.intersectionRatio >= 0.5) jks.classList.add("is-in");
+        else if (e.intersectionRatio < 0.01) jks.classList.remove("is-in");
+      },
+      { threshold: [0, 0.01, 0.5] }
+    ).observe(jks);
+  }
+
+  /** Keeps the URL hash on the section being shown, however it was reached. */
+  function initHashSync() {
+    const targets = Array.from(document.querySelectorAll(".section[data-section], #jks"));
+    if (!scrollRoot || !targets.length) return;
+    let timer = 0;
+
+    function sync() {
+      const middle = window.innerHeight / 2;
+      let id = targets[0].id;
+      targets.forEach(function (el) {
+        if (el.getBoundingClientRect().top <= middle) id = el.id;
+      });
+      const hash = "#" + id;
+      if (location.hash === hash || (!location.hash && id === targets[0].id)) return;
+      history.replaceState(null, "", hash);
+    }
+
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(sync, 120);
+    }
+
+    scrollRoot.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+
+    // Refreshing or sharing a link opens the section named in the URL.
+    const wanted = targets.find(function (el) { return "#" + el.id === location.hash; });
+    if (wanted) {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      const open = function () {
+        wanted.scrollIntoView({ behavior: "instant", block: "start" });
+      };
+      open();
+      window.addEventListener("load", open, { once: true });
+    }
+  }
+
+  /** Desktop wheel: one gesture moves one section, JKS included. Long sections scroll normally first. */
+  function initWheelSteps() {
+    const jks = document.getElementById("jks");
+    const app = document.querySelector(".app");
+    const leftPanel = document.querySelector(".panel--left");
+    const steps = Array.from(document.querySelectorAll(".section[data-section]"));
+    if (!jks || !app || !scrollRoot || !steps.length) return;
+    const desktop = window.matchMedia("(min-width: 1025px)");
+    const GESTURE_GAP_MS = 140;
+    const STEP_MS = 700;
+    const REPEAT_MS = 1200;
+    let lastWheel = -Infinity;
+    let lastStep = -Infinity;
+    let scrolledInside = false;
+
+    function hasRoom(el, dir) {
+      if (!el || el.scrollHeight - el.clientHeight < 4) return false;
+      return dir > 0 ? el.scrollHeight - el.clientHeight - el.scrollTop > 32 : el.scrollTop > 32;
+    }
+
+    window.addEventListener(
+      "wheel",
+      function (e) {
+        if (!desktop.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+        const dir = e.deltaY > 0 ? 1 : -1;
+        const now = performance.now();
+        const newGesture = now - lastWheel > GESTURE_GAP_MS;
+        const sinceStep = now - lastStep;
+        lastWheel = now;
+        if (newGesture) scrolledInside = false;
+
+        if (sinceStep < STEP_MS) {
+          e.preventDefault();
+          return;
+        }
+
+        const onJks = window.scrollY > window.innerHeight / 2;
+        if (onJks && hasRoom(document.documentElement, dir) && jks.offsetHeight > window.innerHeight + 4) return;
+        const i = Math.min(steps.length - 1, Math.round(scrollRoot.scrollTop / Math.max(1, scrollRoot.clientHeight)));
+        if (!onJks) {
+          const inLeft = leftPanel && leftPanel.contains(e.target);
+          if (hasRoom(inLeft ? leftPanel : steps[i], dir)) {
+            scrolledInside = true;
+            return;
+          }
+        }
+
+        e.preventDefault();
+        if (!newGesture && (scrolledInside || sinceStep < REPEAT_MS)) return;
+
+        if (onJks) {
+          if (dir > 0) return;
+          goTo(app);
+        } else if (dir > 0 && i === steps.length - 1) {
+          goTo(jks);
+        } else if (steps[i + dir]) {
+          goTo(steps[i + dir]);
+        } else {
+          return;
+        }
+        lastStep = now;
+      },
+      { passive: false }
+    );
+  }
+
+  /** Bottom cue: "More" while the section itself still scrolls, else the next section's name. */
+  function initScrollCue() {
+    const cue = document.getElementById("scroll-cue");
+    const btn = document.getElementById("scroll-cue-btn");
+    const label = document.getElementById("scroll-cue-label");
+    const sections = Array.from(document.querySelectorAll(".section[data-section]"));
+    if (!cue || !btn || !label || !scrollRoot || !sections.length) return;
+
+    function current() {
+      const i = Math.round(scrollRoot.scrollTop / Math.max(1, scrollRoot.clientHeight));
+      return Math.min(sections.length - 1, Math.max(0, i));
+    }
+
+    function hasMore(sec) {
+      return sec.scrollHeight - sec.clientHeight - sec.scrollTop > 24;
+    }
+
+    function update() {
+      const i = current();
+      const more = hasMore(sections[i]);
+      const next = sections[i + 1];
+      if (more) {
+        label.textContent = "More";
+      } else if (next) {
+        const id = next.dataset.section;
+        label.textContent = id.charAt(0).toUpperCase() + id.slice(1);
+      } else {
+        label.textContent = "JKS";
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      const i = current();
+      const sec = sections[i];
+      if (hasMore(sec)) {
+        sec.scrollBy({ top: sec.clientHeight * 0.7, behavior: "smooth" });
+      } else if (sections[i + 1]) {
+        sections[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        goTo(document.getElementById("jks"));
+      }
+    });
+
+    scrollRoot.addEventListener("scroll", update, { passive: true });
+    sections.forEach(function (sec) {
+      sec.addEventListener("scroll", update, { passive: true });
+    });
+    window.addEventListener("resize", update);
+    update();
   }
 
   function setActiveSection(id, index) {
@@ -43,9 +236,6 @@
     snapDots.forEach(function (dot) {
       dot.classList.toggle("is-active", Number(dot.dataset.index) === index);
     });
-    if (snapDotsContainer) {
-      snapDotsContainer.classList.toggle("dots-hidden", index === 0);
-    }
   }
 
   function initScrollSpy() {
@@ -1081,6 +1271,10 @@
   }
   typeNameOnce();
   initScrollSpy();
+  initScrollCue();
+  initJks();
+  initWheelSteps();
+  initHashSync();
   initNavClick();
   initThemeToggle();
   initGraphColumnToggle();
