@@ -650,6 +650,61 @@ body:not(.graph-open) .panel__inner--emb {
   margin-top: 0.15rem;
 }
 
+/* JKS */
+.jks-mark {
+  display: inline-block;
+  width: auto;
+  height: 0.8em;
+  vertical-align: -0.04em;
+}
+
+.intro__jks {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s var(--ease);
+}
+
+.intro__jks .jks-mark {
+  margin: 0 0.4em 0 0.15em;
+}
+
+.jks-name,
+.prose__link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s var(--ease);
+}
+
+.intro__jks:hover,
+.intro__jks:hover .jks-name,
+.prose__link:hover {
+  color: var(--accent);
+}
+
+.nav__link--jks .jks-mark {
+  margin-right: 0.9rem;
+}
+
+/* Short screens: keep the bottom of the left column reachable */
+@media (min-width: 1025px) {
+  .panel--left {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+.nav__link--jks:hover .jks-mark {
+  color: var(--accent);
+}
+
+.intro__jks:focus-visible,
+.prose__link:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .intro__bio {
   margin: 1.35rem 0 0;
   font-size: 1em;
