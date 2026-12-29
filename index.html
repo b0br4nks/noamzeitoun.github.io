@@ -8,10 +8,12 @@
   <title>Noam Zeitoun | Tech Lead, DevSecOps &amp; Network Automation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Marcellus&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/style_index.css">
   <script>
+    // The venture used to live here as a section; it now has its own site.
+    if (location.hash === "#jks") location.replace("https://kissthesingularity.com");
     (function () {
       try {
         if (localStorage.getItem("theme") !== "dark") {
@@ -41,7 +43,7 @@
           </h1>
           <p class="intro__role">Tech Lead</p>
           <p class="intro__role">DevSecOps &amp; Network Automation</p>
-          <p class="intro__role"><a class="intro__jks" href="#jks">Co-founder, <svg class="jks-mark" viewBox="0 0 780 1000" aria-hidden="true" focusable="false"><path fill="currentColor" d="M74.1 0.0C93.7 115.0 140.4 351.7 0.0 500.0C140.4 648.3 93.7 885.0 74.1 1000.0L206.6 1000.0C209.3 789.8 161.7 634.9 67.1 520.3C215.0 518.9 598.2 606.1 632.2 1000.0L779.2 1000.0C725.0 637.0 432.2 535.9 236.7 500.0C432.2 464.1 725.0 363.0 779.2 0.0L632.2 0.0C598.2 393.9 215.0 481.1 67.1 479.7C161.7 365.1 209.3 210.2 206.6 0.0Z"/></svg><span class="jks-name">JKS</span></a></p>
+          <p class="intro__role"><a class="intro__venture" href="https://kissthesingularity.com" target="_blank" rel="noopener noreferrer">Co-founder, <svg class="venture-mark" viewBox="0 0 780 1000" aria-hidden="true" focusable="false"><path fill="currentColor" d="M74.1 0.0C93.7 115.0 140.4 351.7 0.0 500.0C140.4 648.3 93.7 885.0 74.1 1000.0L206.6 1000.0C209.3 789.8 161.7 634.9 67.1 520.3C215.0 518.9 598.2 606.1 632.2 1000.0L779.2 1000.0C725.0 637.0 432.2 535.9 236.7 500.0C432.2 464.1 725.0 363.0 779.2 0.0L632.2 0.0C598.2 393.9 215.0 481.1 67.1 479.7C161.7 365.1 209.3 210.2 206.6 0.0Z"/></svg><span class="venture-name">Kiss The Singularity</span></a></p>
           <p class="intro__bio">
             Cybersecurity, NetDevOps, security of AI-generated systems<br>
             <span class="intro__availability mono"><span class="status__dot" aria-hidden="true"></span>Paris, France · NXO France</span>
@@ -54,7 +56,6 @@
           <a class="nav__link" href="#projects" data-section="projects"><span class="nav__dash">—</span> Projects</a>
           <a class="nav__link" href="#publications" data-section="publications"><span class="nav__dash">—</span> Publications</a>
           <a class="nav__link" href="#skills" data-section="skills"><span class="nav__dash">—</span> Skills</a>
-          <a class="nav__link nav__link--jks" href="#jks"><svg class="jks-mark" viewBox="0 0 780 1000" aria-hidden="true" focusable="false"><path fill="currentColor" d="M74.1 0.0C93.7 115.0 140.4 351.7 0.0 500.0C140.4 648.3 93.7 885.0 74.1 1000.0L206.6 1000.0C209.3 789.8 161.7 634.9 67.1 520.3C215.0 518.9 598.2 606.1 632.2 1000.0L779.2 1000.0C725.0 637.0 432.2 535.9 236.7 500.0C432.2 464.1 725.0 363.0 779.2 0.0L632.2 0.0C598.2 393.9 215.0 481.1 67.1 479.7C161.7 365.1 209.3 210.2 206.6 0.0Z"/></svg>JKS</a>
         </nav>
 
         <div class="rule" role="presentation"></div>
@@ -76,7 +77,7 @@
 
             <p>I also research how secure AI-generated configurations really are.</p>
 
-            <p>Outside NXO, I co-founded <a class="prose__link" href="#jks">JKS</a> (Just Kiss Singularity), a venture building software for the AI era.</p>
+            <p>Outside NXO, I co-founded <a class="prose__link" href="https://kissthesingularity.com" target="_blank" rel="noopener noreferrer">Kiss The Singularity</a>, a venture building software for the AI era.</p>
           </div>
         </section>
 
@@ -94,7 +95,7 @@
             </article>
             <article class="exp">
               <p class="exp__dates mono">Dec 2026 - present</p>
-              <h3 class="exp__title"><a class="prose__link" href="#jks">JKS</a> · Co-founder &amp; CTO</h3>
+              <h3 class="exp__title"><a class="prose__link" href="https://kissthesingularity.com" target="_blank" rel="noopener noreferrer">Kiss The Singularity</a> · Co-founder &amp; CTO</h3>
               <ul class="exp__list prose">
                 <li>Building a first AI product for law firms, with confidentiality at its core</li>
                 <li>Architecture, security and AI integration</li>
@@ -248,31 +249,6 @@
     </div>
   </div>
 
-  <!-- Full-screen last section, reached by scrolling past Skills -->
-  <section id="jks" class="jks" aria-label="JKS, Just Kiss Singularity">
-    <div class="jks__top">
-      <button type="button" class="jks__back" id="jks-back"><span aria-hidden="true">&uarr;</span> Noam Zeitoun</button>
-    </div>
-    <div class="jks__stage">
-      <!-- The mark is split in two halves that travel towards each other and touch. -->
-      <svg class="jks__mark" viewBox="0 0 780 1000" role="img" aria-label="JKS mark">
-        <defs>
-          <clipPath id="jks-upper"><rect x="-10" y="-10" width="800" height="511"/></clipPath>
-          <clipPath id="jks-lower"><rect x="-10" y="499" width="800" height="511"/></clipPath>
-          <path id="jks-k" d="M74.1 0.0C93.7 115.0 140.4 351.7 0.0 500.0C140.4 648.3 93.7 885.0 74.1 1000.0L206.6 1000.0C209.3 789.8 161.7 634.9 67.1 520.3C215.0 518.9 598.2 606.1 632.2 1000.0L779.2 1000.0C725.0 637.0 432.2 535.9 236.7 500.0C432.2 464.1 725.0 363.0 779.2 0.0L632.2 0.0C598.2 393.9 215.0 481.1 67.1 479.7C161.7 365.1 209.3 210.2 206.6 0.0Z"/>
-        </defs>
-        <g class="jks__half jks__half--upper"><use href="#jks-k" clip-path="url(#jks-upper)"/></g>
-        <g class="jks__half jks__half--lower"><use href="#jks-k" clip-path="url(#jks-lower)"/></g>
-      </svg>
-      <div class="jks__copy">
-        <h2 class="jks__title">Embrace it. Then&nbsp;build.</h2>
-        <p class="jks__text">The AI era has started, with or without us.</p>
-        <p class="jks__text jks__text--name"><strong>Just Kiss Singularity</strong> chose to build in it.</p>
-        <p class="jks__works"><span class="jks__works-label">In the works</span>Several products across several industries. Currently at work on one for law firms.</p>
-        <p class="jks__works jks__works--next"><span class="jks__works-label">Co-founders</span>Audric Vernet, Noam Zeitoun</p>
-      </div>
-    </div>
-  </section>
   <script src="js/main_index.js"></script>
 </body>
 </html>

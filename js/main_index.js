@@ -26,58 +26,15 @@
     });
   }
 
-  /** Smooth-scrolls the page itself (site <-> JKS). */
+  /** Smooth-scrolls to an element. */
   function goTo(el) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }
 
-  /** JKS is a second full screen below the site. */
-  function initJks() {
-    const jks = document.getElementById("jks");
-    const app = document.querySelector(".app");
-    const back = document.getElementById("jks-back");
-    if (!jks || !app || !scrollRoot) return;
-    const root = document.documentElement;
-
-    // The page only scrolls once the site is at its end, or while JKS is showing.
-    function updateLock() {
-      const atEnd = scrollRoot.scrollHeight - scrollRoot.clientHeight - scrollRoot.scrollTop < 4;
-      root.classList.toggle("page-scroll", atEnd || window.scrollY > 0);
-    }
-
-    scrollRoot.addEventListener("scroll", updateLock, { passive: true });
-    window.addEventListener("scroll", updateLock, { passive: true });
-    window.addEventListener("resize", updateLock);
-    updateLock();
-
-    document.querySelectorAll('a[href="#jks"]').forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        e.preventDefault();
-        goTo(jks);
-      });
-    });
-
-    if (back) {
-      back.addEventListener("click", function () {
-        goTo(app);
-      });
-    }
-
-    // Play the mark when JKS arrives, rearm it once it is fully gone.
-    new IntersectionObserver(
-      function (entries) {
-        const e = entries[entries.length - 1];
-        if (e.intersectionRatio >= 0.5) jks.classList.add("is-in");
-        else if (e.intersectionRatio < 0.01) jks.classList.remove("is-in");
-      },
-      { threshold: [0, 0.01, 0.5] }
-    ).observe(jks);
-  }
-
   /** Keeps the URL hash on the section being shown, however it was reached. */
   function initHashSync() {
-    const targets = Array.from(document.querySelectorAll(".section[data-section], #jks"));
+    const targets = Array.from(document.querySelectorAll(".section[data-section]"));
     if (!scrollRoot || !targets.length) return;
     let timer = 0;
 
@@ -112,13 +69,11 @@
     }
   }
 
-  /** Desktop wheel: one gesture moves one section, JKS included. Long sections scroll normally first. */
+  /** Desktop wheel: one gesture moves one section. Long sections scroll normally first. */
   function initWheelSteps() {
-    const jks = document.getElementById("jks");
-    const app = document.querySelector(".app");
     const leftPanel = document.querySelector(".panel--left");
     const steps = Array.from(document.querySelectorAll(".section[data-section]"));
-    if (!jks || !app || !scrollRoot || !steps.length) return;
+    if (!scrollRoot || !steps.length) return;
     const desktop = window.matchMedia("(min-width: 1025px)");
     const GESTURE_GAP_MS = 140;
     const STEP_MS = 700;
@@ -148,37 +103,24 @@
           return;
         }
 
-        const onJks = window.scrollY > window.innerHeight / 2;
-        if (onJks && hasRoom(document.documentElement, dir) && jks.offsetHeight > window.innerHeight + 4) return;
         const i = Math.min(steps.length - 1, Math.round(scrollRoot.scrollTop / Math.max(1, scrollRoot.clientHeight)));
-        if (!onJks) {
-          const inLeft = leftPanel && leftPanel.contains(e.target);
-          if (hasRoom(inLeft ? leftPanel : steps[i], dir)) {
-            scrolledInside = true;
-            return;
-          }
+        const inLeft = leftPanel && leftPanel.contains(e.target);
+        if (hasRoom(inLeft ? leftPanel : steps[i], dir)) {
+          scrolledInside = true;
+          return;
         }
 
         e.preventDefault();
         if (!newGesture && (scrolledInside || sinceStep < REPEAT_MS)) return;
-
-        if (onJks) {
-          if (dir > 0) return;
-          goTo(app);
-        } else if (dir > 0 && i === steps.length - 1) {
-          goTo(jks);
-        } else if (steps[i + dir]) {
-          goTo(steps[i + dir]);
-        } else {
-          return;
-        }
+        if (!steps[i + dir]) return;
+        goTo(steps[i + dir]);
         lastStep = now;
       },
       { passive: false }
     );
   }
 
-  /** Bottom cue: "More" while the section itself still scrolls, else the next section's name. */
+  /** Bottom cue: "More" while the section itself still scrolls, else the next section's name. Hidden at the end. */
   function initScrollCue() {
     const cue = document.getElementById("scroll-cue");
     const btn = document.getElementById("scroll-cue-btn");
@@ -199,13 +141,12 @@
       const i = current();
       const more = hasMore(sections[i]);
       const next = sections[i + 1];
+      cue.classList.toggle("is-end", !more && !next);
       if (more) {
         label.textContent = "More";
       } else if (next) {
         const id = next.dataset.section;
         label.textContent = id.charAt(0).toUpperCase() + id.slice(1);
-      } else {
-        label.textContent = "JKS";
       }
     }
 
@@ -216,8 +157,6 @@
         sec.scrollBy({ top: sec.clientHeight * 0.7, behavior: "smooth" });
       } else if (sections[i + 1]) {
         sections[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        goTo(document.getElementById("jks"));
       }
     });
 
@@ -1272,7 +1211,6 @@
   typeNameOnce();
   initScrollSpy();
   initScrollCue();
-  initJks();
   initWheelSteps();
   initHashSync();
   initNavClick();
